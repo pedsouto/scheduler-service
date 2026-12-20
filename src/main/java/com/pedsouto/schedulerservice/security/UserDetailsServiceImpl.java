@@ -5,6 +5,7 @@ import com.pedsouto.schedulerservice.dto.UserDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -16,6 +17,10 @@ public class UserDetailsServiceImpl {
     public UserDetails loadUserByUsername(String email, String authorizationHeader) {
         UserDto userDto = userClient.findAuthenticatedUser(authorizationHeader);
 
-        return User.withUsername(userDto.email()).password(userDto.password()).build();
+        if (!email.equals(userDto.email())) {
+            throw new UsernameNotFoundException("User not found");
+        }
+
+        return User.withUsername(userDto.email()).password("").build();
     }
 }
