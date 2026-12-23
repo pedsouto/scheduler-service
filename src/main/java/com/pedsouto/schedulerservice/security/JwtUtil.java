@@ -8,12 +8,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.util.Date;
 
 @Service
 public class JwtUtil {
-
-    private static final long TOKEN_VALIDITY_MILLISECONDS = 60 * 60 * 1000;
 
     private final SecretKey secretKey;
 
@@ -29,19 +26,11 @@ public class JwtUtil {
         return extractClaims(token).getSubject();
     }
 
-    public boolean isTokenExpired(String token) {
-        return isTokenExpired(extractClaims(token));
-    }
-
-    private boolean isTokenExpired(Claims claims) {
-        return claims.getExpiration().before(new Date());
-    }
-
     public boolean validateToken(String token, String username) {
         try {
             Claims claims = extractClaims(token);
 
-            return username.equals(claims.getSubject()) && !isTokenExpired(claims);
+            return username.equals(claims.getSubject());
 
         } catch (io.jsonwebtoken.JwtException | IllegalArgumentException exception) {
             return false;
