@@ -18,7 +18,7 @@ public class UserDetailsServiceImpl {
         UserDto userDto = userClient.findAuthenticatedUser(authorizationHeader);
 
         if (!email.equals(userDto.email())) {
-            throw new UsernameNotFoundException("User not found");
+            throw new UsernameNotFoundException("Usuário não encontrado");
         }
 
         return User.withUsername(userDto.email()).password("").build();
