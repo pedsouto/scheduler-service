@@ -1,3 +1,15 @@
 spring:
   application:
     name: scheduler-service
+  mongodb:
+    uri: ${MONGO_URL}
+
+server:
+  port: 8081
+
+user:
+  service:
+    url: ${USER_SERVICE_URL}
+
+jwt:
+  secret: ${JWT_SECRET}
