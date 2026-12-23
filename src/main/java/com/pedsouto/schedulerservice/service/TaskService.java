@@ -4,6 +4,7 @@ import com.pedsouto.schedulerservice.dto.TaskDto;
 import com.pedsouto.schedulerservice.entity.Task;
 import com.pedsouto.schedulerservice.enums.NotificationStatus;
 import com.pedsouto.schedulerservice.mapper.TaskMapper;
+import com.pedsouto.schedulerservice.mapper.TaskUpdateMapper;
 import com.pedsouto.schedulerservice.repository.TaskRepository;
 import com.pedsouto.schedulerservice.security.JwtUtil;
 import io.jsonwebtoken.JwtException;
@@ -21,6 +22,7 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
     private final TaskMapper taskMapper;
+    private final TaskUpdateMapper taskUpdateMapper;
     private final JwtUtil jwtUtil;
 
     public TaskDto createTask(String authorizationHeader, TaskDto taskDto) {
@@ -45,6 +47,32 @@ public class TaskService {
         List<Task> tasks = taskRepository.findByEventDateBetweenAndNotificationStatus(startDate, endDate, NotificationStatus.PENDING);
 
         return taskMapper.toDtoList(tasks);
+    }
+
+    public TaskDto updateTask(String authorizationHeader, String taskId, TaskDto taskDto) {
+        String email = extractUserEmail(authorizationHeader);
+
+        Task task = findTaskByIdAndUserEmail(taskId, email);
+
+        taskUpdateMapper.updateTask(taskDto, task);
+        task.setUpdateDate(LocalDateTime.now());
+
+        return taskMapper.toDto(taskRepository.save(task));
+    }
+
+    public TaskDto updateNotificationStatus(String authorizationHeader, String taskId, NotificationStatus status) {
+        String email = extractUserEmail(authorizationHeader);
+
+        Task task = findTaskByIdAndUserEmail(taskId, email);
+
+        task.setNotificationStatus(status);
+        task.setUpdateDate(LocalDateTime.now());
+
+        return taskMapper.toDto(taskRepository.save(task));
+    }
+
+    private Task findTaskByIdAndUserEmail(String taskId, String email) {
+        return taskRepository.findByIdAndUserEmail(taskId, email).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarefa não encontrada"));
     }
 
     private String extractUserEmail(String authorizationHeader) {
