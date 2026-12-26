@@ -23,7 +23,7 @@ jobs:
           - 27017:27017
 
     env:
-      MONGO_URL: mongodb://localhost:27017/db_scheduler
+      MONGO_URL: mongodb://localhost:27017/scheduler_db
       USER_SERVICE_URL: http://localhost:8080/user
 
     steps:
