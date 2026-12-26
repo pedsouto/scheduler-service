@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -30,8 +31,9 @@ public class TaskController {
     }
 
     @GetMapping("/events")
-    public ResponseEntity<List<TaskDto>> findScheduledTasksByPeriod(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate) {
-        return ResponseEntity.ok(taskService.findScheduledTasksByPeriod(startDate, endDate));
+    public ResponseEntity<List<TaskDto>> findScheduledTasksByPeriod(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate, Authentication authentication) {
+
+        return ResponseEntity.ok(taskService.findScheduledTasksByPeriod(startDate, endDate, authentication.getName()));
     }
 
     @PutMapping("/{taskId}")

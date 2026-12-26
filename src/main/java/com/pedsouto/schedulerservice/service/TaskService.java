@@ -43,10 +43,9 @@ public class TaskService {
         return taskMapper.toDtoList(tasks);
     }
 
-    public List<TaskDto> findScheduledTasksByPeriod(LocalDateTime startDate, LocalDateTime endDate) {
-        List<Task> tasks = taskRepository.findByEventDateBetweenAndNotificationStatus(startDate, endDate, NotificationStatus.PENDING);
+    public List<TaskDto> findScheduledTasksByPeriod(LocalDateTime startDate, LocalDateTime endDate, String userEmail) {
 
-        return taskMapper.toDtoList(tasks);
+        return taskRepository.findByUserEmailAndNotificationStatusAndEventDateBetween(userEmail, NotificationStatus.PENDING, startDate, endDate).stream().map(taskMapper::toDto).toList();
     }
 
     public TaskDto updateTask(String authorizationHeader, String taskId, TaskDto taskDto) {
