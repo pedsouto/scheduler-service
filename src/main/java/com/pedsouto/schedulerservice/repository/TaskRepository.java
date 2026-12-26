@@ -12,7 +12,7 @@ import java.util.Optional;
 @Repository
 public interface TaskRepository extends MongoRepository<Task, String> {
 
-    List<Task> findByEventDateBetweenAndNotificationStatus(LocalDateTime startDate, LocalDateTime endDate, NotificationStatus status);
+    List<Task> findByUserEmailAndNotificationStatusAndEventDateBetween(String userEmail, NotificationStatus notificationStatus, LocalDateTime startDate, LocalDateTime endDate);
 
     List<Task> findByUserEmail(String userEmail);
 
